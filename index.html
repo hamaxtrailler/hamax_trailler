@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>index</title>
+<meta name="claude:search" content="강아지 사진과 체중, 앉은 키, 몸길이를 넣으면 하막스 애견 유모차 Milou, Pluto M, Pluto L에 탑승할 수 있는지 판정하고, 크기 비율을 반영한 탑승 모습을 보여주는 시뮬레이터입니다. 모델별 여유를 막대로 비교합니다. 펫 트레일러 사이즈 체크, 반려견 유모차 탑승 가능 여부 계산기라고도 부를 수 있어요.">
+<style>
+:root{--bg:#eceff0;--card:#fff;--text:#1b2a33;--muted:#5f6f78;--line:#cfd7da;--accent:#1f4d5c;--accent-ink:#fff;--ok:#1f8a4c;--warn:#b57a0a;--bad:#c23b32;--track:#e1e7e9;--glass:#1a2128;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1518;--card:#172025;--text:#e8eef0;--muted:#92a3ab;--line:#2a373d;--accent:#7fc0d4;--accent-ink:#0b1519;--ok:#5fc283;--warn:#e2a93e;--bad:#ef7468;--track:#25323a;--glass:#0a0f12}}
+:root[data-theme="dark"]{--bg:#0f1518;--card:#172025;--text:#e8eef0;--muted:#92a3ab;--line:#2a373d;--accent:#7fc0d4;--accent-ink:#0b1519;--ok:#5fc283;--warn:#e2a93e;--bad:#ef7468;--track:#25323a;--glass:#0a0f12}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 56px}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.2;letter-spacing:-.03em;font-weight:800;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 24px;max-width:34em}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.panel h2{font-size:17px;margin:0 0 12px;letter-spacing:-.01em}
+.top{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:640px){.top{grid-template-columns:200px 1fr}}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:180px;border:2px dashed var(--line);border-radius:12px;cursor:pointer;overflow:hidden;color:var(--muted);text-align:center;padding:10px;position:relative}
+.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.drop img{width:100%;max-height:220px;object-fit:cover;border-radius:8px}
+.drop input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.fields{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.fields .full{grid-column:1/-1}
+label.f{display:block;font-weight:600;font-size:14px}
+label.f small{display:block;font-weight:400;color:var(--muted);font-size:12px;line-height:1.35;margin-top:1px}
+input[type=number]{width:100%;margin-top:6px;font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+input[type=number]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:flex;gap:6px;margin-top:6px}
+.seg label{flex:1;position:relative}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:block;text-align:center;padding:10px 6px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+.seg input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.hint{color:var(--muted);text-align:center;padding:26px 8px}
+.verdict{border-left:6px solid var(--line);padding:4px 0 4px 14px;margin-bottom:18px}
+.verdict.ok{border-color:var(--ok)}.verdict.warn{border-color:var(--warn)}.verdict.bad{border-color:var(--bad)}
+.verdict b{display:block;font-size:20px;letter-spacing:-.02em}
+.verdict span{color:var(--muted);font-size:14px}
+.stage{background:var(--bg);border-radius:12px;padding:6px 6px 2px;margin-bottom:6px}
+.stage svg{display:block;width:100%;height:auto}
+.cap{font-size:12.5px;color:var(--muted);margin:0 0 16px}
+.cards{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:640px){.cards{grid-template-columns:repeat(3,1fr)}}
+.mc{font:inherit;color:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;display:block;width:100%}
+.mc.on{border:2px solid var(--accent);padding:11px}
+.mc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.mn{font-weight:800;font-size:16px;flex:1}
+.best{font-size:11px;font-weight:700;background:var(--accent);color:var(--accent-ink);border-radius:20px;padding:1px 8px}
+.chip{display:block;font-weight:700;font-size:14px;margin-bottom:8px}
+.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}
+.gl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.tr{display:block;height:7px;background:var(--track);border-radius:4px;margin:3px 0 8px;overflow:hidden}
+.tr i{display:block;height:100%;border-radius:4px}
+.tr i.ok{background:var(--ok)}.tr i.warn{background:var(--warn)}.tr i.bad{background:var(--bad)}
+.spec{display:block;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:2px;line-height:1.5}
+.note{font-size:12.5px;color:var(--muted);margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>우리 강아지, 유모차에 탈 수 있을까?</h1>
+  <p class="sub">하막스 Milou, Pluto M, Pluto L의 공식 기준과 비교해서 탑승 가능 여부와 탑승 모습을 보여드려요.</p>
+
+  <div class="panel top">
+    <label class="drop" id="drop">
+      <img id="prev" alt="올린 강아지 사진" hidden>
+      <span id="dtxt">강아지 사진 올리기</span>
+      <small style="font-size:12px">강아지가 꽉 차게 잘린 사진일수록 정확해요</small>
+      <input type="file" id="file" accept="image/*">
+    </label>
+    <div class="fields">
+      <label class="f">체중 (kg)<input type="number" id="w" inputmode="decimal" min="0" step="0.1" placeholder="예: 12.5"></label>
+      <label class="f">앉은 키 (cm)<small>앉았을 때 바닥에서 머리 끝까지</small><input type="number" id="s" inputmode="decimal" min="0" step="1" placeholder="예: 42"></label>
+      <label class="f full">몸길이 (cm), 선택<small>목 뒤(어깨)에서 꼬리 시작까지</small><input type="number" id="l" inputmode="decimal" min="0" step="1" placeholder="예: 55"></label>
+      <div class="full"><span class="f" style="font-weight:600;font-size:14px">이용 방식</span>
+        <div class="seg"><label><input type="radio" name="mode" value="walk" checked><span>유모차 산책</span></label><label><input type="radio" name="mode" value="bike"><span>자전거 트레일러</span></label></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint" id="hint">체중과 앉은 키를 입력하면 결과가 나와요.</p>
+
+  <div id="res" hidden>
+    <div class="verdict" id="verdict"></div>
+    <div class="stage"><div id="stage"></div></div>
+    <p class="cap" id="cap"></p>
+    <div class="cards" id="cards"></div>
+  </div>
+
+  <p class="note">하막스 공식 스펙(최대 체중, 최대 앉은 키, 내부 크기) 기준의 참고용 결과예요. 이미지는 AI 합성이 아니라 크기 비율을 반영한 시뮬레이션이고, 실제 탑승 전에는 강아지의 건강 상태와 제품 안내를 꼭 확인해 주세요.</p>
+</div>
+
+<script>
+const M=[
+{n:'Milou',c:'#e0952a',k:.78,bike:20,walk:20,sit:45,L:63,W:35,H:47,wh:16,win:'옆 창문 열림 불가',kit:'유모차 키트 별매'},
+{n:'Pluto M',c:'#6b8458',k:.9,bike:35,walk:35,sit:63,L:78,W:40,H:67,wh:16,win:'옆 창문 열림',kit:'유모차 키트 포함'},
+{n:'Pluto L',c:'#26365a',k:1,bike:40,walk:45,sit:82,L:100,W:54,H:80,wh:20,win:'옆 창문 열림',kit:'유모차 키트 포함'}];
+const $=id=>document.getElementById(id);
+let photo=null,sel=-1,userSel=false;
+
+function evalM(m,w,s,l,mode){
+  const rows=[{k:'체중',v:w,max:mode==='bike'?m.bike:m.walk,u:'kg'},{k:'앉은 키',v:s,max:m.sit,u:'cm'}];
+  if(l)rows.push({k:'몸길이',v:l,max:m.L,u:'cm'});
+  const worst=Math.max(...rows.map(r=>r.v/r.max));
+  return{rows,st:worst>1?'bad':worst>.9?'warn':'ok'};
+}
+const cls=x=>x>1?'bad':x>.9?'warn':'ok';
+const label={ok:'✅ 탑승 가능',warn:'⚠️ 빠듯해요',bad:'❌ 어려워요'};
+
+function draw(i,s,l){
+  const m=M[i],ratio=s/m.sit,winX=92,winY=48,winW=176,winH=96;
+  const dh=Math.max(24,Math.min(winH*1.3,winH*ratio)),dw=l?Math.max(24,Math.min(winW*1.3,winW*l/m.L)):Math.min(winW*1.05,dh*.85);
+  const dx=winX+winW/2-dw/2,dy=winY+winH+6-dh,r=m.wh===20?36:28,over=ratio>1||l>m.L;
+  const dog=photo
+    ?`<rect x="${dx}" y="${dy}" width="${dw}" height="${dh}" rx="${Math.min(dw,dh)*.28}" fill="#f4f5f0"/><image href="${photo}" x="${dx}" y="${dy}" width="${dw}" height="${dh}" preserveAspectRatio="xMidYMax meet" clip-path="url(#dc)"/><rect x="${dx}" y="${dy}" width="${dw}" height="${dh}" rx="${Math.min(dw,dh)*.28}" fill="none" stroke="${over?'var(--bad)':'#fff'}" stroke-width="2" opacity=".85"/>`
+    :`<text x="${winX+winW/2}" y="${dy+dh*.88}" font-size="${dh*.85}" text-anchor="middle">🐕</text>`;
+  $('stage').innerHTML=`<svg viewBox="0 0 360 224" role="img" aria-label="${m.n}에 강아지가 탄 모습">
+<defs><clipPath id="dc"><rect x="${dx}" y="${dy}" width="${dw}" height="${dh}" rx="${Math.min(dw,dh)*.28}"/></clipPath></defs>
+<text x="8" y="18" font-size="14" font-weight="700" fill="var(--muted)">${m.n}</text>
+<line x1="0" y1="205" x2="360" y2="205" stroke="var(--line)" stroke-width="2"/>
+<g transform="translate(180 205) scale(${m.k}) translate(-180 -205)">
+<path d="M70 176 L12 192" stroke="#20262b" stroke-width="5" stroke-linecap="round"/>
+<path d="M286 72 Q318 54 328 28" fill="none" stroke="#20262b" stroke-width="6" stroke-linecap="round"/>
+<rect x="66" y="34" width="224" height="140" rx="28" fill="${m.c}"/>
+<rect x="${winX}" y="${winY}" width="${winW}" height="${winH}" rx="16" fill="var(--glass)"/>
+${dog}
+<rect x="${winX}" y="${winY}" width="${winW}" height="${winH}" rx="16" fill="${m.c}" opacity=".14"/>
+<line x1="${winX-10}" y1="${winY}" x2="${winX+winW+10}" y2="${winY}" stroke="${over?'var(--bad)':'#fff'}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/>
+<path d="M60 144 H296 V186 a14 14 0 0 1 -14 14 H74 a14 14 0 0 1 -14 -14Z" fill="#20262b"/>
+<circle cx="268" cy="${205-r}" r="${r}" fill="none" stroke="#12161a" stroke-width="7"/>
+<circle cx="268" cy="${205-r}" r="${r-7}" fill="none" stroke="#8d969c" stroke-width="1.5" stroke-dasharray="2 5"/>
+<circle cx="268" cy="${205-r}" r="5" fill="#8d969c"/>
+</g>
+${over?'<text x="352" y="18" font-size="12" font-weight="700" text-anchor="end" fill="var(--bad)">'+(ratio>1?'앉은 키가':'몸길이가')+' 기준을 넘어요</text>':''}
+</svg>`;
+}
+
+function render(){
+  const w=parseFloat($('w').value),s=parseFloat($('s').value),l=parseFloat($('l').value)||0;
+  const mode=document.querySelector('input[name=mode]:checked').value;
+  const ok=w>0&&s>0;
+  $('res').hidden=!ok;$('hint').hidden=ok;
+  if(!ok)return;
+  const R=M.map(m=>evalM(m,w,s,l,mode));
+  let best=R.findIndex(r=>r.st==='ok');
+  if(best<0)best=R.findIndex(r=>r.st==='warn');
+  if(!userSel||sel<0)sel=best<0?2:best;
+
+  let vc,vt,vs;
+  if(best>=0&&R[best].st==='ok'){vc='ok';vt=`✅ ${M[best].n}에 탑승할 수 있어요`;vs='체중, 앉은 키, 몸길이 모두 공식 기준 안에 여유 있게 들어가요.';}
+  else if(best>=0){vc='warn';vt=`⚠️ ${M[best].n}에 빠듯하게 들어가요`;vs='공식 기준에 가까워요. 구매 전에 직접 앉혀 보는 걸 추천해요.';}
+  else{vc='bad';const bad=R[2].rows.filter(x=>x.v>x.max).map(x=>x.k).join(', ');vt='❌ 세 모델 모두 어려워요';vs=`가장 큰 Pluto L 기준으로도 ${bad}이(가) 기준을 넘어요.`;}
+  $('verdict').className='verdict '+vc;
+  $('verdict').innerHTML=`<b>${vt}</b><span>${vs}</span>`;
+  $('cap').textContent=`${M[sel].n} 기준 미리보기 · 점선은 최대 앉은 키(${M[sel].sit}cm)예요. 사진 틀의 세로는 앉은 키, 가로는 몸길이(내부 길이 ${M[sel].L}cm 기준) 비율이고, 사진이 틀보다 작으면 남는 곳은 여백으로 채워져요. 다른 모델을 눌러 비교해 보세요.`;
+  draw(sel,s,l);
+
+  $('cards').innerHTML=M.map((m,i)=>{
+    const r=R[i];
+    const g=r.rows.map(x=>{const q=x.v/x.max;return `<span class="gl"><span>${x.k}</span><span>${x.v}${x.u} / ${x.max}${x.u}</span></span><span class="tr"><i class="${cls(q)}" style="width:${Math.min(100,q*100)}%"></i></span>`;}).join('');
+    return `<button type="button" class="mc${i===sel?' on':''}" data-i="${i}"><span class="mh"><span class="dot" style="background:${m.c}"></span><span class="mn">${m.n}</span>${i===best?'<span class="best">추천</span>':''}</span><span class="chip ${r.st}">${label[r.st]}</span>${g}<span class="spec">내부 ${m.L}×${m.W}×${m.H}cm<br>${m.win} · ${m.kit}<br>바퀴 ${m.wh}인치</span></button>`;
+  }).join('');
+}
+
+['w','s','l'].forEach(id=>$(id).addEventListener('input',()=>{userSel=false;render();}));
+document.querySelectorAll('input[name=mode]').forEach(e=>e.addEventListener('change',()=>{userSel=false;render();}));
+$('cards').addEventListener('click',e=>{const b=e.target.closest('.mc');if(!b)return;sel=+b.dataset.i;userSel=true;render();});
+
+$('file').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const fr=new FileReader();
+  fr.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{
+      const sc=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      photo=c.toDataURL('image/jpeg',.85);
+      $('prev').src=photo;$('prev').hidden=false;$('dtxt').textContent='다른 사진으로 바꾸기';
+      render();
+    };
+    im.src=fr.result;
+  };
+  fr.readAsDataURL(f);
+});
+</script>
+</body>
+</html>
