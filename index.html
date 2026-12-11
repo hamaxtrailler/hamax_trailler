@@ -51,8 +51,8 @@ input[type=number]:focus{outline:2px solid var(--accent);outline-offset:1px}
 .cap{font-size:12.5px;color:var(--muted);margin:0 0 16px;white-space:pre-line}
 .cards{display:grid;gap:10px;grid-template-columns:1fr}
 @media(min-width:640px){.cards{grid-template-columns:repeat(3,1fr)}}
-.mc{font:inherit;color:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;display:block;width:100%}
-.mc.on{border:2px solid var(--accent);padding:11px}
+.mc{font:inherit;color:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;display:block;width:100%;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.mc.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .mc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
@@ -62,10 +62,21 @@ input[type=number]:focus{outline:2px solid var(--accent);outline-offset:1px}
 .chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}
 .gl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
 .tr{display:block;height:7px;background:var(--track);border-radius:4px;margin:3px 0 8px;overflow:hidden}
-.tr i{display:block;height:100%;border-radius:4px}
+.tr i{display:block;height:100%;width:0;border-radius:4px;transition:width .6s cubic-bezier(.22,.8,.3,1),background-color .3s}
 .tr i.ok{background:var(--ok)}.tr i.warn{background:var(--warn)}.tr i.bad{background:var(--bad)}
 .spec{display:block;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:2px;line-height:1.5}
 .note{font-size:12.5px;color:var(--muted);margin-top:16px}
+
+.row{display:block}
+.mc:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(20,40,50,.14)}
+.mc.on:hover{box-shadow:0 0 0 1px var(--accent),0 6px 16px rgba(20,40,50,.14)}
+.rise{animation:rise .5s cubic-bezier(.22,.8,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.verdict.go{animation:vin .4s ease both}
+.verdict.warn.go,.verdict.bad.go{animation:vin .3s ease both,shake .5s .3s ease}
+@keyframes vin{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -100,9 +111,7 @@ input[type=number]:focus{outline:2px solid var(--accent);outline-offset:1px}
     <div class="cards" id="cards"></div>
   </div>
 
-  <p class="note">하막스 공식 스펙(최대 체중, 최대 앉은 키, 내부 크기) 기준의 참고용 결과예요.<br>
-  이미지는 AI 합성이 아니라 크기 비율을 반영한 시뮬레이션이고, 사진은 참고용일 뿐 실제 탑승 시의 여유 공간과는 다를 수 있어요.<br>
-  실제 탑승 전에는 강아지의 건강 상태와 제품 안내를 꼭 확인해 주세요.</p>
+  <p class="note">하막스 공식 스펙(최대 체중, 최대 앉은 키, 내부 크기) 기준의 참고용 결과예요. 이미지는 AI 합성이 아니라 크기 비율을 반영한 시뮬레이션이고, 사진은 참고용일 뿐 실제 탑승했을 때 남는 공간과는 다를 수 있어요. 실제 탑승 전에는 강아지의 건강 상태와 제품 안내를 꼭 확인해 주세요.</p>
 </div>
 
 <script>
@@ -149,12 +158,37 @@ ${over?'<text x="352" y="18" font-size="12" font-weight="700" text-anchor="end" 
 </svg>`;
 }
 
+let lastV='',cardsBuilt=false;
+function buildCards(){
+  $('cards').innerHTML=M.map((m,i)=>`<button type="button" class="mc" data-i="${i}"><span class="mh"><span class="dot" style="background:${m.c}"></span><span class="mn">${m.n}</span><span class="best" hidden>추천</span></span><span class="chip"></span>${[0,1,2].map(()=>'<span class="row"><span class="gl"><span></span><span></span></span><span class="tr"><i></i></span></span>').join('')}<span class="spec">내부 ${m.L}×${m.W}×${m.H}cm<br>${m.win} · ${m.kit}<br>바퀴 ${m.wh}인치</span></button>`).join('');
+  cardsBuilt=true;
+}
+function updateCards(R,best,fresh){ // 카드를 다시 만들지 않고 값만 바꿔서 게이지가 부드럽게 움직여요
+  if(!cardsBuilt)buildCards();
+  const cs=$('cards').children,bars=[];
+  M.forEach((m,i)=>{
+    const c=cs[i],r=R[i];
+    c.classList.toggle('on',i===sel);
+    c.querySelector('.best').hidden=i!==best;
+    const ch=c.querySelector('.chip');ch.className='chip '+r.st;ch.textContent=label[r.st];
+    c.querySelectorAll('.row').forEach((row,k)=>{
+      const x=r.rows[k];row.hidden=!x;if(!x)return;
+      const q=x.v/x.max,sp=row.querySelectorAll('.gl span'),bar=row.querySelector('i');
+      sp[0].textContent=x.k;sp[1].textContent=`${x.v}${x.u} / ${x.max}${x.u}`;
+      bar.className=cls(q);bars.push([bar,Math.min(100,q*100)]);
+      if(fresh)bar.style.width='0%';
+    });
+  });
+  if(fresh)void $('cards').offsetWidth;
+  requestAnimationFrame(()=>bars.forEach(([b,w])=>b.style.width=w+'%'));
+}
 function render(){
   const w=parseFloat($('w').value),s=parseFloat($('s').value),l=parseFloat($('l').value)||0;
   const mode=document.querySelector('input[name=mode]:checked').value;
   const ok=w>0&&s>0;
-  $('res').hidden=!ok;$('hint').hidden=ok;
+  const wasHidden=$('res').hidden;$('res').hidden=!ok;$('hint').hidden=ok;
   if(!ok)return;
+  if(wasHidden){$('res').classList.remove('rise');void $('res').offsetWidth;$('res').classList.add('rise');}
   const R=M.map(m=>evalM(m,w,s,l,mode));
   let best=R.findIndex(r=>r.st==='ok');
   if(best<0)best=R.findIndex(r=>r.st==='warn');
@@ -164,17 +198,15 @@ function render(){
   if(best>=0&&R[best].st==='ok'){vc='ok';vt=`✅ ${M[best].n}에 탑승할 수 있어요`;vs='체중, 앉은 키, 몸길이 모두 공식 기준 안에 여유 있게 들어가요.';}
   else if(best>=0){vc='warn';vt=`⚠️ ${M[best].n}에 빠듯하게 들어가요`;vs='공식 기준에 가까워요. 구매 전에 직접 앉혀 보는 걸 추천해요.';}
   else{vc='bad';const bad=R[2].rows.filter(x=>x.v>x.max).map(x=>x.k).join(', ');vt='❌ 세 모델 모두 어려워요';vs=`가장 큰 Pluto L 기준으로도 ${bad}이(가) 기준을 넘어요.`;}
-  $('verdict').className='verdict '+vc;
+  const vk=vc+vt,vel=$('verdict');vel.classList.remove('ok','warn','bad');vel.classList.add(vc);
+  if(vk!==lastV){vel.classList.remove('go');void vel.offsetWidth;vel.classList.add('go');}
+  lastV=vk;
   $('verdict').innerHTML=`<b>${vt}</b><span>${vs}</span>`;
   const side=VIEW()==='side';
   $('cap').textContent=!side?`${M[sel].n} 정면\n· 점선은 최대 앉은 키(${M[sel].sit}cm)예요.\n· 정면에서는 높이만 반영되므로 창 밖으로 넘치는 부분은 잘려 보여요.`:`${M[sel].n} 좌측면\n· 점선은 최대 앉은 키(${M[sel].sit}cm)예요.\n· 좌측면에서는 앉은 키(세로)와 몸길이(가로)가 반영되므로 창 밖으로 넘치는 부분은 잘려 보여요.`;
   draw(sel,s,l);
 
-  $('cards').innerHTML=M.map((m,i)=>{
-    const r=R[i];
-    const g=r.rows.map(x=>{const q=x.v/x.max;return `<span class="gl"><span>${x.k}</span><span>${x.v}${x.u} / ${x.max}${x.u}</span></span><span class="tr"><i class="${cls(q)}" style="width:${Math.min(100,q*100)}%"></i></span>`;}).join('');
-    return `<button type="button" class="mc${i===sel?' on':''}" data-i="${i}"><span class="mh"><span class="dot" style="background:${m.c}"></span><span class="mn">${m.n}</span>${i===best?'<span class="best">추천</span>':''}</span><span class="chip ${r.st}">${label[r.st]}</span>${g}<span class="spec">내부 ${m.L}×${m.W}×${m.H}cm<br>${m.win} · ${m.kit}<br>바퀴 ${m.wh}인치</span></button>`;
-  }).join('');
+  updateCards(R,best,wasHidden);
 }
 
 ['w','s','l'].forEach(id=>$(id).addEventListener('input',()=>{userSel=false;render();}));
@@ -200,6 +232,7 @@ $('file').addEventListener('change',e=>{
 });
 document.querySelectorAll('input[name=view]').forEach(e=>e.addEventListener('change',render));
 $('flip').addEventListener('click',()=>{flip=!flip;$('flip').setAttribute('aria-pressed',flip);render();});
+$('verdict').addEventListener('animationend',e=>{const v=$('verdict');if(e.animationName===(v.classList.contains('ok')?'vin':'shake'))v.classList.remove('go');});
 </script>
 </body>
 </html>
